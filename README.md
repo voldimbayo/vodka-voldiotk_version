@@ -1,6 +1,19 @@
 # VODKA Lite — VODKA for low-end PCs
 
-**VODKA Lite** is a fork of [VODKA by skuza](https://github.com/skuza-oss/vodka), tuned so the game stays playable on **modest PCs**: entry-level RTX cards (RTX 2050/3050/3060/4060), 6–8 GB of VRAM and 16 GB of RAM. It keeps everything VODKA does and adds two things.
+> **This is my modified version of VODKA.** I'm Voldi Mbayo ([@voldimbayo](https://github.com/voldimbayo) · [voldimbayo.com](https://voldimbayo.com)). I took [VODKA by skuza](https://github.com/skuza-oss/vodka) and modified it so it also runs well on low-end PCs like mine. This is not the official VODKA: for the original, go to skuza's repository.
+
+**VODKA Lite** is my fork of VODKA, tuned so the game stays playable on **modest PCs**: entry-level RTX cards (RTX 2050/3050/3060/4060), 6–8 GB of VRAM and 16 GB of RAM. I wrote it on an RTX 3050 + i5-13500 + 16 GB, where the original build ran at 10–15 real frames a second. It keeps everything VODKA does and adds the two changes below.
+
+## What I changed
+
+| Part | Original VODKA | My version (VODKA Lite) |
+|---|---|---|
+| Frame-rate cap | Fixed: a PC that can't hold it makes the game feel slow and late | **Auto frame-rate cap**: follows what the card really holds (60/40/30/20) |
+| Launcher PC Setup | Recommends settings by VRAM only | Adds a **Smooth play on this GPU** preset for low-end PCs |
+| Updates | From skuza's releases | From **this repository's** releases, so my version is never replaced by the original |
+| Launcher title | "VODKA" | "VODKA Lite" |
+
+Code I wrote or changed: `crates/larp-hle/src/autofps.rs` (new), `crates/larp-hle/src/lib.rs`, `crates/larp-hle/src/settings.rs`, `crates/larp-game/src/settings.rs`, `crates/larp-gpu/src/frame.rs`, `launcher/src/main.ts`, `launcher/src-tauri/src/updater.rs`, `launcher/src-tauri/tauri.conf.json`. Everything else is skuza's VODKA as-is.
 
 ### 1. Auto frame-rate cap (engine)
 
@@ -39,7 +52,7 @@ The launcher checks **this repository's** GitHub Releases ([voldimbayo/vodka-vol
 
 ### Credits and license
 
-VODKA Lite is a fork of VODKA (by **skuza**), itself a fork of `larp`. All credit for the compatibility layer goes to them and the projects credited below. Like the original, VODKA Lite is under the **GNU GPL v3** (see `LICENSE`); the changes are listed in `CHANGELOG.md` under "VODKA Lite". For bugs that also happen on upstream VODKA, report them upstream.
+VODKA Lite is my modified version of VODKA (by **skuza**), itself a fork of `larp`. The compatibility layer is their work, and all credit for it goes to them and the projects credited below; my part is the changes listed above. Like the original, VODKA Lite is under the **GNU GPL v3** (see `LICENSE`); the changes are listed in `CHANGELOG.md` under "VODKA Lite". Report problems with my changes in this repository's Issues, and bugs that also happen on the original VODKA to skuza.
 
 ---
 
