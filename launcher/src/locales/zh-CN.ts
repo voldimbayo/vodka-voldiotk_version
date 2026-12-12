@@ -1,5 +1,10 @@
 // Simplified Chinese launcher translations — originally contributed by @megumiss (PR #137).
 export default {
+  "Auto frame-rate cap": "自动帧率上限",
+  "Smart (near full)": "智能（近处完整）",
+  "set Texture Detail to Smart (or -1 / -2)": "将纹理细节设为智能（或 -1 / -2）",
+  "Smooth play on this GPU": "在此 GPU 上流畅游戏",
+  "Apply smooth preset": "应用流畅预设",
   " (will be created on edit)": "（修改后将自动创建）",
   " Your previous VODKA saves were kept in {0}.": " 之前的 VODKA 存档已保留在 {0}。",
   "+ Add": "+ 添加",

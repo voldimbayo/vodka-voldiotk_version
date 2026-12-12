@@ -14,6 +14,8 @@
 | Launcher PC Setup | Recommends settings by VRAM only | Adds a **Smooth play on this GPU** preset for low-end PCs |
 | Texture detail on 6 GB cards | "2 levels down": takes detail off the **nearest** textures most (faces, characters) | **Smart**: nearest textures at full detail, far ones thinned |
 | Texture sharpness under DLSS | No DLSS mip bias by default | **auto-target**: NVIDIA's bias, never stacked on the game's own |
+| Card far over its VRAM budget | Pressure capped at level 2: endless texture moves, GPU 99 % busy, blurry clothes | Pressure goes to level 3 past +10 % and holds: no thrashing |
+| Pedestrians, clothes, tyres, smoke | Series S caps (vehicle textures medium, particles medium, slow texture upgrades) | Preset raises them: dress pattern +67 %, ground ~3× the detail |
 | Updates | From skuza's releases | From **this repository's** releases, so my version is never replaced by the original |
 | Launcher title | "VODKA" | "VODKA Lite" |
 
@@ -51,6 +53,10 @@ Before/after on the same PC, same save, the game in a comparable scene (7,000 dr
 
 The auto frame-rate cap now also **blocks a cap the frames missed** (30 s, then 60, 120… up to 10 min), because in the world the work measured at 20 fps understated what 30 needed and the cap bounced between 20 and 30 every half minute.
 
+Pedestrians and their clothes with the lite.4 preset (same shot, same PC):
+
+![Pedestrian close-up: lite.3 preset against lite.4](docs/images/pedestrian-before-after.jpg)
+
 ### 3. "Smooth play on this GPU" preset (launcher)
 
 On cards with less than 11 GB of VRAM (or a known entry-level GPU), **PC Setup** offers a one-click **Apply smooth preset**. It aims for smooth play while keeping a clean picture:
@@ -61,6 +67,7 @@ On cards with less than 11 GB of VRAM (or a known entry-level GPU), **PC Setup**
 | texture detail **smart** (faces at full detail) | RT shadows of moving objects and distant lights | crowd density 70 % |
 | skin **high**, hair memory **medium** | hair simulation, heavy volumetrics, water simulation | traffic density 70 % |
 | auto frame-rate cap, NVIDIA Reflex on | particle shadows, mirror quality | |
+| vehicle textures **high**, particles **high**, streaming **medium**, 10 texture upgrades a frame | | |
 
 Every change can be undone in the launcher or with F10.
 

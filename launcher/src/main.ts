@@ -3370,6 +3370,12 @@ function smoothPreset(): [key: string, value: string, label: string][] {
     ['water_simulation_quality', 'medium', 'Water simulation quality'],
     ['shadow_particle_shadows', 'off', 'Particle shadows'],
     ['mirror_quality', 'medium', 'Mirror quality'],
+    // Details on the camera's subjects, measured on a 6 GB card with the pressure fix:
+    // the dress pattern +67 % and the ground ~3x the detail, frame rate unchanged.
+    ['vehicle_max_texture_quality', 'high', 'Vehicle texture limit'],
+    ['particle_quality', 'high', 'Particle quality'],
+    ['max_tex_upgrades_per_frame', '10', 'Texture upgrades a frame'],
+    ['texture_streaming_quality', 'medium', 'Texture streaming quality'],
     // Faces: the Series S profile has skin at medium and hair memory at low. The card
     // mostly waits for the CPU on these PCs, so the GPU has room for them.
     ['subsurface_scatter_quality', 'high', 'Skin (subsurface scattering)'],
@@ -3387,7 +3393,7 @@ function smoothCheck(): SetupCheck[] {
   const preset = smoothPreset()
   if (!preset.length) return []
   const missing = preset.filter(([key, value]) => settingValue(key) !== value)
-  const title = 'Smooth play on this GPU'
+  const title = t('Smooth play on this GPU')
   if (!missing.length) {
     return [{ id: 'smooth', title, status: 'ok', detail: 'Smooth preset on: auto frame-rate cap (no slow motion), sharp DLSS/FSR Balanced, faces and near textures at full detail, the costliest effects trimmed.', fix: null, admin: false, reboot: false }]
   }
@@ -3396,7 +3402,7 @@ function smoothCheck(): SetupCheck[] {
     title,
     status: 'warn',
     detail: `Modest GPU: ${missing.length} setting(s) differ from the smooth preset. It keeps the game at its real speed when the card misses 30 FPS (auto frame-rate cap), keeps the picture sharp (DLSS/FSR Balanced, faces and near textures at full detail) and trims motion blur, distant RT shadows, hair simulation and heavy volumetrics.`,
-    fix: 'Apply smooth preset',
+    fix: t('Apply smooth preset'),
     admin: false,
     reboot: false,
   }]

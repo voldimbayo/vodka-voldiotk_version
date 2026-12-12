@@ -1,4 +1,9 @@
 export default {
+  "Auto frame-rate cap": "Automatisches Bildratenlimit",
+  "Smart (near full)": "Smart (nah voll)",
+  "set Texture Detail to Smart (or -1 / -2)": "Texturdetails auf Smart stellen (oder -1 / -2)",
+  "Smooth play on this GPU": "Flüssiges Spielen auf dieser GPU",
+  "Apply smooth preset": "Flüssig-Voreinstellung anwenden",
   " (will be created on edit)": " (wird beim Bearbeiten erstellt)",
   " Your previous VODKA saves were kept in {0}.": " Deine bisherigen VODKA-Spielstände bleiben in {0} erhalten.",
   "+ Add": "+ Hinzufügen",

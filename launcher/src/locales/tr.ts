@@ -1,4 +1,9 @@
 export default {
+  "Auto frame-rate cap": "Otomatik kare hızı sınırı",
+  "Smart (near full)": "Akıllı (yakın tam)",
+  "set Texture Detail to Smart (or -1 / -2)": "doku ayrıntısını Akıllı yapın (veya -1 / -2)",
+  "Smooth play on this GPU": "Bu GPU’da akıcı oyun",
+  "Apply smooth preset": "Akıcı ön ayarı uygula",
   " (will be created on edit)": " (düzenlendiğinde oluşturulacak)",
   " Your previous VODKA saves were kept in {0}.": " Önceki VODKA kayıtlarınız şu konumda saklandı: {0}.",
   "+ Add": "+ Ekle",

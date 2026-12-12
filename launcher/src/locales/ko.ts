@@ -1,6 +1,11 @@
 // Full Korean (ko) launcher translations for VODKA.
 // English source text is the fallback and the lookup key. Keep numbered placeholders ({0}, {1}, ...) intact.
 export default {
+  "Auto frame-rate cap": "자동 프레임 제한",
+  "Smart (near full)": "스마트 (가까이 전체)",
+  "set Texture Detail to Smart (or -1 / -2)": "텍스처 디테일을 스마트로 설정 (또는 -1 / -2)",
+  "Smooth play on this GPU": "이 GPU에서 부드러운 플레이",
+  "Apply smooth preset": "부드러운 프리셋 적용",
   " (will be created on edit)": " (편집 시 자동 생성됨)",
   " Your previous VODKA saves were kept in {0}.": " 기존 VODKA 세이브는 {0}에 보관되었습니다.",
   "+ Add": "+ 추가",

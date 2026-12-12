@@ -1,5 +1,10 @@
 // English keys are also the fallback strings used by the launcher.
 export default {
+  "Auto frame-rate cap": "Автоматический лимит кадров",
+  "Smart (near full)": "Умный (вблизи полностью)",
+  "set Texture Detail to Smart (or -1 / -2)": "установите детализацию текстур на «Умный» (или -1 / -2)",
+  "Smooth play on this GPU": "Плавная игра на этой видеокарте",
+  "Apply smooth preset": "Применить плавный пресет",
   " (will be created on edit)": " (будет создан при изменении)",
   " Your previous VODKA saves were kept in {0}.": " Предыдущие сохранения VODKA находятся в {0}.",
   "+ Add": "+ Добавить",

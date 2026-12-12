@@ -1,6 +1,11 @@
 // Traditional Chinese launcher translations.
 // Adapted from the Simplified Chinese catalog with OpenCC and Taiwan-specific wording.
 export default {
+  "Auto frame-rate cap": "自動影格率上限",
+  "Smart (near full)": "智慧（近處完整）",
+  "set Texture Detail to Smart (or -1 / -2)": "將材質細節設為智慧（或 -1 / -2）",
+  "Smooth play on this GPU": "在此 GPU 上流暢遊玩",
+  "Apply smooth preset": "套用流暢預設",
   " (may ask for admin rights).": "（可能需要管理員許可權）。",
   " (will be created on edit)": "（修改後將自動建立）",
   " Free up 20+ GB on your Windows drive (or add a pagefile on another SSD) and close browsers/heavy apps.": " 請在 Windows 所在磁碟騰出 20 GB 以上空間（或在另一塊 SSD 上新增頁面檔案），並關閉瀏覽器等佔用較高的程式。",

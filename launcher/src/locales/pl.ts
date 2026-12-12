@@ -1,4 +1,9 @@
 export default {
+  "Auto frame-rate cap": "Automatyczny limit klatek",
+  "Smart (near full)": "Inteligentny (blisko pełne)",
+  "set Texture Detail to Smart (or -1 / -2)": "ustaw szczegóły tekstur na Inteligentny (lub -1 / -2)",
+  "Smooth play on this GPU": "Płynna gra na tym GPU",
+  "Apply smooth preset": "Zastosuj płynny profil",
   " (will be created on edit)": " (powstanie przy edycji)",
   " Your previous VODKA saves were kept in {0}.": " Poprzednie zapisy gry z VODKA zachowano w folderze {0}.",
   "+ Add": "+ Dodaj",

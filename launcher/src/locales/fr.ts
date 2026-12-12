@@ -1,6 +1,11 @@
 // Traduction française du lanceur VODKA.
 // La clé est le texte anglais source ; utilisez les mêmes arguments numérotés ({0}, {1}…) dans la traduction.
 export default {
+  "Auto frame-rate cap": "Plafond d’images automatique",
+  "Smart (near full)": "Intelligent (proches en entier)",
+  "set Texture Detail to Smart (or -1 / -2)": "réglez le détail des textures sur Intelligent (ou -1 / -2)",
+  "Smooth play on this GPU": "Jeu fluide sur ce GPU",
+  "Apply smooth preset": "Appliquer le préréglage fluide",
   " (will be created on edit)": " (sera créé lors de la modification)",
   " Your previous VODKA saves were kept in {0}.": " Vos anciennes sauvegardes VODKA ont été conservées dans {0}.",
   "+ Add": "+ Ajouter",

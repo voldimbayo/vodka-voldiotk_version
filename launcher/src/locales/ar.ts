@@ -1,4 +1,9 @@
 export default {
+  "Auto frame-rate cap": "حد معدل الإطارات التلقائي",
+  "Smart (near full)": "ذكي (القريب كامل)",
+  "set Texture Detail to Smart (or -1 / -2)": "اضبط تفاصيل الخامات على ذكي (أو -1 / -2)",
+  "Smooth play on this GPU": "لعب سلس على وحدة معالجة الرسومات هذه",
+  "Apply smooth preset": "تطبيق الإعداد المسبق السلس",
   " (will be created on edit)": " (سيُنشأ عند التعديل)",
   " Your previous VODKA saves were kept in {0}.": " تم الاحتفاظ بملفات حفظ VODKA السابقة في {0}.",
   "+ Add": "+ إضافة",

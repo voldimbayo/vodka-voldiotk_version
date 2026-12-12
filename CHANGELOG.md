@@ -1,5 +1,20 @@
 # Changelog
 
+## VODKA Lite 0.6.3-lite.4 - Upstream 0.6.3, no more VRAM thrashing, sharper details
+
+Based on upstream VODKA 0.6.3 (smoother aiming zoom, Series S DLAA, launcher in 13 languages, menu input during startup, DLSS reflection tiles).
+
+### Engine
+- **Streaming pressure when the card is far over budget.** The card past its target only raised the pressure to level 2, to keep the nearest textures whole. On a 6 GB card that held 6.4 GB of a 5.1 GB budget for an hour of play: 62 GB of texture moves, the card 99 % busy and near textures refused for room (blurry clothes). Past the target by more than a tenth (`cardmem::far_over`), the pressure now goes to level 3 (one level off the nearest textures) and holds it while the card stays over (hysteresis). Tests cover the new level and the hold.
+
+### Launcher
+- The smooth preset also sets vehicle textures high (tyres), particles high (smoke, dust), 10 texture upgrades a frame (details arrive faster) and texture streaming medium.
+- VODKA Lite's texts are translated into the launcher's 12 other languages (the catalog test covers them).
+
+### Measured (RTX 3050 6 GB, same save)
+- With the pressure fix the card settled at level 3 (5.5–5.6 GB against 6.4 GB before).
+- The new preset against the previous one on the same shot of a pedestrian: dress pattern +67 % detail, ground ~3× the detail; frame rate 14.7 → 16.8 fps median (different scene load, not slower).
+
 ## VODKA Lite 0.6.1-lite.3 - Upstream VODKA 0.6.1
 
 - Merged upstream VODKA up to `f6e2b6c` (0.6.1 and the fixes after it): fewer texture streaming stalls when aiming, nightclub lighting restored, safer updates, faster shader preparation and builds. The history now joins upstream's, so later updates merge with `git merge upstream/main`.
