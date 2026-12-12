@@ -4,6 +4,8 @@
 
 **VODKA Lite** is my fork of VODKA, tuned so the game stays playable on **modest PCs**: entry-level RTX cards (RTX 2050/3050/3060/4060), 6–8 GB of VRAM and 16 GB of RAM. I wrote it on an RTX 3050 + i5-13500 + 16 GB, where the original build ran at 10–15 real frames a second. It keeps everything VODKA does and adds the changes below.
 
+![Before and after on an RTX 3050 6 GB: the same character, sharper skin, stubble, hair and shirt fabric with VODKA Lite](docs/images/before-after.jpg)
+
 ## What I changed
 
 | Part | Original VODKA | My version (VODKA Lite) |
@@ -38,6 +40,8 @@ Measured on an RTX 3050 6 GB: in the world the card works ~25 ms of a 65–85 ms
 - **The preset spends the GPU's spare time on faces:** DLSS **Balanced** instead of Performance, skin (subsurface scattering) high instead of the Series S medium, hair memory medium instead of low.
 
 Before/after on the same PC, same save, the game in a comparable scene (7,000 draws a frame):
+
+![Face close-up before and after](docs/images/face-before-after.jpg)
 
 | | Before (Performance, 2 levels down, no bias) | After (Balanced, smart, auto-target, skin high) |
 |---|---|---|
