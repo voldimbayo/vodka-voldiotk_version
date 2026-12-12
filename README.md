@@ -1,4 +1,4 @@
-# VODKA Lite — VODKA for low-end PCs
+# VODKA Lite VODKA for low-end PCs
 
 > **This is my modified version of VODKA.** I'm Voldi Mbayo ([@voldimbayo](https://github.com/voldimbayo) · [voldimbayo.com](https://voldimbayo.com)). I took [VODKA by skuza](https://github.com/skuza-oss/vodka) and modified it so it also runs well on low-end PCs like mine. This is not the official VODKA: for the original, go to skuza's repository.
 
