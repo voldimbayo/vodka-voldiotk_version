@@ -1,6 +1,13 @@
-//! `LARP_MIP_BIAS`: an opt-in texture LOD bias added to the samplers the title
-//! makes (`CreateSampler` and `CreateSamplerX`), off by default. Unset or
-//! empty: the title's own bias, the descriptor untouched.
+//! `LARP_MIP_BIAS`: a texture LOD bias added to the samplers the title makes
+//! (`CreateSampler` and `CreateSamplerX`). VODKA Lite: unset, it is
+//! `auto-target`: while DLSS/FSR upscales, each sampler gets NVIDIA's bias
+//! (`log2(render/display) - 1`) or its own, whichever is sharper, so textures
+//! are sampled for the display's size and not the render's (faces, clothes
+//! and signs stay sharp under DLSS Balanced or Performance) without stacking
+//! on a title that biases already (the Series S profile's `manual_mip_bias`
+//! is -1.5), at no cost in the card's memory (the samplers pick among levels
+//! already there). `off`, `0` or an empty value: the title's own bias, the
+//! descriptor untouched.
 //!
 //! - `auto`: NVIDIA's advice for DLSS (Programming Guide 3.5, `DlssMipLevelBias
 //!   = NativeBias + log2(render width / display width) - 1.0`): the title's
@@ -53,6 +60,8 @@ pub(crate) enum Mode {
     Off,
     Auto,
     AutoSoft,
+    /// The sharper of the sampler's own bias and `log2(ratio) - 1`.
+    Target,
     Offset(f32),
 }
 
@@ -65,6 +74,9 @@ pub(crate) fn parse(value: &str) -> Mode {
     if value.eq_ignore_ascii_case("auto-soft") {
         return Mode::AutoSoft;
     }
+    if value.eq_ignore_ascii_case("auto-target") || value.eq_ignore_ascii_case("target") {
+        return Mode::Target;
+    }
     match value.parse::<f32>() {
         Ok(v) if v.is_finite() => Mode::Offset(v.clamp(-MAX_OFFSET, MAX_OFFSET)),
         _ => Mode::Off,
@@ -74,7 +86,7 @@ pub(crate) fn parse(value: &str) -> Mode {
 /// The mode configured by `LARP_MIP_BIAS` at startup.
 fn mode() -> Mode {
     static MODE: OnceLock<Mode> = OnceLock::new();
-    *MODE.get_or_init(|| std::env::var(SWITCH).map_or(Mode::Off, |v| parse(&v)))
+    *MODE.get_or_init(|| std::env::var(SWITCH).map_or(Mode::Target, |v| parse(&v)))
 }
 
 /// Updates the render-to-display width ratio used by `LARP_MIP_BIAS=auto`
@@ -95,6 +107,7 @@ fn describe(mode: Mode) -> String {
         Mode::Off => "off, the title's own bias".into(),
         Mode::Auto => "auto, log2(render/display) - 1 with upscaler on, else 0".into(),
         Mode::AutoSoft => "auto-soft, log2(render/display) with upscaler on, else 0".into(),
+        Mode::Target => "auto-target, each sampler at log2(render/display) - 1 or its own bias, whichever is sharper, with upscaler on".into(),
         Mode::Offset(v) => format!("offset {v:+.3}"),
     }
 }
@@ -107,6 +120,8 @@ pub(crate) fn offset(mode: Mode, ratio: Option<f32>) -> f32 {
         Mode::Off => 0.0,
         Mode::Auto => log(ratio).map_or(0.0, |l| l - 1.0),
         Mode::AutoSoft => log(ratio).unwrap_or(0.0),
+        // Per sampler ([`target_offset`]); this is the most it adds.
+        Mode::Target => log(ratio).map_or(0.0, |l| l - 1.0),
         Mode::Offset(v) => v,
     };
     if v.is_finite() {
@@ -114,6 +129,16 @@ pub(crate) fn offset(mode: Mode, ratio: Option<f32>) -> f32 {
     } else {
         0.0
     }
+}
+
+/// The offset `auto-target` adds to a sampler whose own bias is `own`: down
+/// to `log2(ratio) - 1` when its own is above that, else none.
+pub(crate) fn target_offset(own: f32, ratio: Option<f32>) -> f32 {
+    let Some(target) = ratio.filter(|r| r.is_finite() && *r > 0.0).map(|r| r.log2() - 1.0) else {
+        return 0.0;
+    };
+    let own = if own.is_finite() { own } else { 0.0 };
+    if own > target { (target - own).clamp(-MAX_OFFSET, 0.0) } else { 0.0 }
 }
 
 /// What became of one sampler.
@@ -226,7 +251,11 @@ pub(crate) fn adjust(desc: D3D12_SAMPLER_DESC) -> D3D12_SAMPLER_DESC {
         return desc;
     }
     let ratio = render_ratio();
-    let (out, verdict) = apply(desc, offset(mode, ratio));
+    let add = match mode {
+        Mode::Target => target_offset(desc.MipLODBias, ratio),
+        m => offset(m, ratio),
+    };
+    let (out, verdict) = apply(desc, add);
     if SUMMARISED.load(Relaxed) {
         return out;
     }
@@ -262,6 +291,20 @@ mod tests {
         w[10] = 1000.0f32.to_bits();
         words(&mut w);
         console_desc(&w)
+    }
+
+    #[test]
+    fn target_goes_to_nvidias_bias_and_never_past_the_titles() {
+        let r = Some(0.5f32); // DLSS Performance: target -2
+        assert_eq!(target_offset(0.0, r), -2.0);
+        assert_eq!(target_offset(-1.5, r), -0.5);
+        assert_eq!(target_offset(-2.5, r), 0.0); // sharper already
+        assert_eq!(target_offset(f32::NAN, r), -2.0);
+        assert_eq!(target_offset(-1.5, None), 0.0); // no upscaler
+        let balanced = Some(0.58f32);
+        assert!((target_offset(-1.5, balanced) - (0.58f32.log2() - 1.0 + 1.5)).abs() < 1e-6);
+        assert_eq!(parse("auto-target"), Mode::Target);
+        assert_eq!(parse("TARGET"), Mode::Target);
     }
 
     #[test]
@@ -336,7 +379,7 @@ mod tests {
         assert_eq!(apply(desc(|w| (w[11], w[1], w[2], w[13]) = (bias, 3, 3, 8)), -2.0).1, Verdict::Changed);
     }
 
-    /// Off (the default) hands the description back as it came.
+    /// Off (`LARP_MIP_BIAS=off`) hands the description back as it came.
     #[test]
     fn unset_leaves_the_descriptor_alone() {
         if mode() != Mode::Off {

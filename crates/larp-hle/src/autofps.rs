@@ -41,6 +41,15 @@ pub const RAISE_AFTER_MS: f64 = 5000.0;
 pub const COOLDOWN_AFTER_LOWER_MS: f64 = 12_000.0;
 /// No second raise for this long after one (each step is looked at first).
 pub const COOLDOWN_AFTER_RAISE_MS: f64 = 3000.0;
+/// A cap the frames missed is not tried again for this long, doubled at every
+/// new miss of it up to [`MOST_BLOCK_MS`]: in a world, the work measured at a
+/// lower cap understates what a higher one needs (the title's other threads
+/// and the card run alongside the waits), so without it the cap went 20, 30,
+/// 20, 30 every half minute on a card that held 20 to 25 (run of 2026-12-12).
+pub const FIRST_BLOCK_MS: f64 = 30_000.0;
+pub const MOST_BLOCK_MS: f64 = 600_000.0;
+/// A cap held this long without a miss gets its first block back.
+pub const FORGIVE_AFTER_MS: f64 = 120_000.0;
 /// A frame longer than this is a hitch or a load, not the card's pace.
 pub const HITCH_MS: f64 = 250.0;
 /// Frames this much longer than the cap's interval miss it (5 %: a game a twentieth slower is the most left).
@@ -63,6 +72,17 @@ pub struct Governor {
     slow_ms: f64,
     fast_ms: f64,
     cooldown_ms: f64,
+    /// Per cap of [`CAPS`]: how long it stays blocked, and the block its
+    /// next miss gets.
+    blocked_ms: [f64; CAPS.len()],
+    next_block_ms: [f64; CAPS.len()],
+    /// How long the cap has been held without a miss.
+    held_ms: f64,
+}
+
+/// The index of `cap` in [`CAPS`].
+fn index(cap: u32) -> usize {
+    CAPS.iter().position(|&c| c == cap).unwrap_or(0)
 }
 
 impl Governor {
@@ -77,6 +97,9 @@ impl Governor {
             slow_ms: 0.0,
             fast_ms: 0.0,
             cooldown_ms: 0.0,
+            blocked_ms: [0.0; CAPS.len()],
+            next_block_ms: [FIRST_BLOCK_MS; CAPS.len()],
+            held_ms: 0.0,
         }
     }
 
@@ -120,6 +143,13 @@ impl Governor {
             self.primed = true;
         }
         self.cooldown_ms = (self.cooldown_ms - frame_ms).max(0.0);
+        for b in &mut self.blocked_ms {
+            *b = (*b - frame_ms).max(0.0);
+        }
+        self.held_ms += frame_ms;
+        if self.held_ms >= FORGIVE_AFTER_MS {
+            self.next_block_ms[index(self.cap)] = FIRST_BLOCK_MS;
+        }
 
         let interval = 1000.0 / f64::from(self.cap);
         if self.frame_ms > interval * MISS_MARGIN && self.cap > CAPS[0] {
@@ -135,8 +165,13 @@ impl Governor {
                     .unwrap_or(CAPS[0]);
                 self.forget();
                 self.cooldown_ms = COOLDOWN_AFTER_LOWER_MS;
+                // The cap missed is blocked, longer at each miss.
+                let missed = index(self.cap);
+                self.blocked_ms[missed] = self.next_block_ms[missed];
+                self.next_block_ms[missed] = (self.next_block_ms[missed] * 2.0).min(MOST_BLOCK_MS);
                 if next != self.cap {
                     self.cap = next;
+                    self.held_ms = 0.0;
                     return Some(next);
                 }
             }
@@ -146,12 +181,17 @@ impl Governor {
 
         let higher = CAPS.iter().copied().find(|&c| c > self.cap && c <= self.ceiling);
         match higher {
-            Some(up) if self.cooldown_ms <= 0.0 && self.work_ms < 1000.0 / f64::from(up) * RAISE_ROOM => {
+            Some(up)
+                if self.cooldown_ms <= 0.0
+                    && self.blocked_ms[index(up)] <= 0.0
+                    && self.work_ms < 1000.0 / f64::from(up) * RAISE_ROOM =>
+            {
                 self.fast_ms += frame_ms;
                 if self.fast_ms >= RAISE_AFTER_MS {
                     self.forget();
                     self.cooldown_ms = COOLDOWN_AFTER_RAISE_MS;
                     self.cap = up;
+                    self.held_ms = 0.0;
                     return Some(up);
                 }
             }
@@ -301,6 +341,41 @@ mod tests {
         // rule keeps it from climbing back.
         let given = run(&mut g, 36.0, 120.0, 30);
         assert_eq!(given, vec![20]);
+    }
+
+    /// The run of 2026-12-12: at a cap of 20 the measured work looked like
+    /// 70 fps of room, at 30 the frames took 45 ms. Without blocks the cap
+    /// went 20, 30, 20, 30 every half minute.
+    #[test]
+    fn a_cap_missed_is_not_tried_again_soon() {
+        let mut g = Governor::new(30);
+        let mut given = Vec::new();
+        let mut t = 0.0;
+        while t < 600_000.0 {
+            let (frame, waited) = if g.cap() == 30 { (45.0, 0.0) } else { (50.0, 36.0) };
+            if let Some(c) = g.frame(frame, waited, 30) {
+                given.push((t, c));
+            }
+            t += frame;
+        }
+        // Tries at 30 back off: 30 s, 60 s, 120 s, 240 s apart at least.
+        let raises: Vec<f64> = given.iter().filter(|(_, c)| *c == 30).map(|(t, _)| *t).collect();
+        assert!(raises.len() <= 4, "{given:?}");
+        for w in raises.windows(2) {
+            assert!(w[1] - w[0] >= 30_000.0, "{given:?}");
+        }
+        // Most of the time at 20, the cap the card holds.
+        assert!(given.len() <= 9, "{given:?}");
+    }
+
+    #[test]
+    fn a_held_cap_is_forgiven() {
+        let mut g = Governor::new(30);
+        run(&mut g, 40.0, 5.0, 30);
+        assert_eq!(g.cap(), 20);
+        // The card gets faster for good: back to 30 once the block is over.
+        let given = run(&mut g, 15.0, 120.0, 30);
+        assert_eq!(given, vec![30]);
     }
 
     #[test]

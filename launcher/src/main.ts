@@ -418,7 +418,7 @@ function refineFailureNotice(raw: string): { text: string; actions: NoticeAction
     // All PC Setup fixes are already applied — only suggest settings not yet lowered.
     const tips: string[] = []
     const tex = String(settingValue('texture_detail') ?? 'default').toLowerCase()
-    if (tex === 'default' || tex === 'full' || tex === '0') tips.push('lower Texture Detail (-1 or -2)')
+    if (tex === 'default' || tex === 'full' || tex === '0') tips.push('set Texture Detail to Smart (or -1 / -2)')
     const fg = String(settingValue('frame_generation') ?? 'off').toLowerCase()
     if (fg !== 'off' && fg !== 'default' && fg !== '0') tips.push('try Frame Generation Off')
     const mode = String(settingValue('upscaler_mode') ?? '').toLowerCase()
@@ -3317,15 +3317,15 @@ let savesExtra: string | null = null
 function recommendedPreset(): { console: string; texture: string } | null {
   const gb = (hardware?.vramBytes ?? 0) / 2 ** 30
   if (gb <= 0) return null
-  if (gb < 7) return { console: 'series-s', texture: '2 levels down' }
+  if (gb < 7) return { console: 'series-s', texture: 'smart' }
   if (gb < 11) return { console: 'series-s', texture: 'default' }
   return null
 }
 
 /**
  * "Smooth on a modest PC": for cards up to 10 GB (or a named entry-level GPU).
- * Keeps the picture sharp (DLSS/FSR Performance with sharpening, textures as
- * the VRAM preset says) and cuts what costs the most for what little it shows
+ * Keeps the picture sharp (DLSS/FSR Balanced with sharpening, near textures and
+ * faces at full detail with Texture Detail Smart) and cuts what costs the most for what little it shows
  * (motion blur, ray-traced shadows of moving objects and distant lights, hair
  * simulation, full-rate volumetrics, mirrors) and the CPU's draw calls (draw
  * distance, crowd and traffic: a modest PC's frame is often 7-11k draws), with the auto frame-rate cap so a card
@@ -3339,8 +3339,9 @@ function smoothPreset(): [key: string, value: string, label: string][] {
   const nvidia = /nvidia|geforce|rtx|gtx/i.test(gpu)
   const preset: [string, string, string][] = [
     ['frame_rate_auto', 'on', 'Auto frame-rate cap'],
-    ['upscaler_mode', 'performance', 'Upscaler Mode'],
-    ['upscaler_sharpening', '0.4', 'Upscaler Sharpening'],
+    ['upscaler_mode', 'balanced', 'Upscaler Mode'],
+    ['upscaler_sharpening', '0.3', 'Upscaler Sharpening'],
+    ['texture_detail', 'smart', 'Texture Detail'],
     ['motion_blur', 'off', 'Motion blur'],
     ['draw_scale', '80%', 'Draw distance scale'],
     ['crowd_density', '70%', 'Crowd density'],
@@ -3353,6 +3354,10 @@ function smoothPreset(): [key: string, value: string, label: string][] {
     ['water_simulation_quality', 'medium', 'Water simulation quality'],
     ['shadow_particle_shadows', 'off', 'Particle shadows'],
     ['mirror_quality', 'medium', 'Mirror quality'],
+    // Faces: the Series S profile has skin at medium and hair memory at low. The card
+    // mostly waits for the CPU on these PCs, so the GPU has room for them.
+    ['subsurface_scatter_quality', 'high', 'Skin (subsurface scattering)'],
+    ['hair_gpu_memory_budget', 'medium', 'Hair memory budget'],
   ]
   if (nvidia) preset.push(['reflex', 'on', 'NVIDIA Reflex'])
   // Only values this build of vodka.exe offers (an older settings table lacks frame_rate_auto).
@@ -3368,13 +3373,13 @@ function smoothCheck(): SetupCheck[] {
   const missing = preset.filter(([key, value]) => settingValue(key) !== value)
   const title = 'Smooth play on this GPU'
   if (!missing.length) {
-    return [{ id: 'smooth', title, status: 'ok', detail: 'Smooth preset on: auto frame-rate cap (no slow motion), sharp DLSS/FSR Performance, the costliest effects trimmed.', fix: null, admin: false, reboot: false }]
+    return [{ id: 'smooth', title, status: 'ok', detail: 'Smooth preset on: auto frame-rate cap (no slow motion), sharp DLSS/FSR Balanced, faces and near textures at full detail, the costliest effects trimmed.', fix: null, admin: false, reboot: false }]
   }
   return [{
     id: 'smooth',
     title,
     status: 'warn',
-    detail: `Modest GPU: ${missing.length} setting(s) differ from the smooth preset. It keeps the game at its real speed when the card misses 30 FPS (auto frame-rate cap), keeps the picture sharp (DLSS/FSR Performance + sharpening) and trims motion blur, distant RT shadows, hair simulation and heavy volumetrics.`,
+    detail: `Modest GPU: ${missing.length} setting(s) differ from the smooth preset. It keeps the game at its real speed when the card misses 30 FPS (auto frame-rate cap), keeps the picture sharp (DLSS/FSR Balanced, faces and near textures at full detail) and trims motion blur, distant RT shadows, hair simulation and heavy volumetrics.`,
     fix: 'Apply smooth preset',
     admin: false,
     reboot: false,

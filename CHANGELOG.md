@@ -1,5 +1,22 @@
 # Changelog
 
+## VODKA Lite 0.6.0-lite.2 - Faces and textures on small cards
+
+Measured on an RTX 3050 6 GB, i5-13500, 16 GB: the game is CPU-bound (the card works ~25 ms of a 65–85 ms frame) and the 6 GB of VRAM is full, so quality can rise without costing frames if VRAM goes where it shows.
+
+### Engine
+- Added the texture detail **smart** (`texture_detail = smart`, `LARP_TEXTURE_DETAIL=3`): the nearest streamed textures stay at the title's detail, the next band loses one level and the far ones two (`cardmem::smart_drop`). A fixed drop took its levels off the nearest textures most, since the far bands are at the coarsest already. The streaming pressure still thins the nearest textures when VRAM fills.
+- `LARP_MIP_BIAS` is now **auto-target** when unset: each sampler gets NVIDIA's DLSS bias (`log2(render/display) - 1`) or its own, whichever is sharper, so it never stacks on the Series S profile's `manual_mip_bias` of -1.5. `off` restores the title's own bias.
+- Auto frame-rate cap: a cap the frames missed is blocked for 30 s, doubled at each new miss up to 10 min, and forgiven after 2 min held. In the world the work measured at a lower cap understated a higher one's, and the cap went 20, 30, 20, 30 every half minute. A regression test reproduces that run.
+- The log lists the title's own values for the settings left at default at its first apply (the Series S profile: skin medium, hair memory low, `manual_mip_bias` -1.5…).
+
+### Launcher
+- PC Setup recommends texture detail **Smart** instead of "2 levels down" for cards under 7 GB, and the launcher offers it.
+- The smooth preset now uses DLSS/FSR **Balanced** with 0.3 sharpening, Smart textures, skin (subsurface scattering) high and hair memory medium.
+
+### Measured (same PC and save, comparable scene)
+- Fine detail on the face ×2.5 (Laplacian variance 92 → 229); frame rate 15.5 → 15.1 fps median, 13.4 → 13.4 at the 10th percentile; VRAM 5274 → 5497 MB.
+
 ## VODKA Lite 0.6.0-lite.1 - Low-end PC edition
 
 Fork of VODKA 0.6.0 for modest PCs (entry-level RTX, 6–8 GB VRAM, 16 GB RAM).

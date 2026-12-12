@@ -568,6 +568,7 @@ export const segmentedTitleControls: Record<string, SegmentedOption[]> = {
     { value: 'default', label: 'Full', matches: ['default', 'full'] },
     { value: '1 level down', label: '−1 Level' },
     { value: '2 levels down', label: '−2 Levels' },
+    { value: 'smart', label: 'Smart (near full)' },
   ],
   taa: [
     { value: 'default', label: 'Auto' },

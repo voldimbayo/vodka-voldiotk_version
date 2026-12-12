@@ -2,7 +2,7 @@
 
 > **This is my modified version of VODKA.** I'm Voldi Mbayo ([@voldimbayo](https://github.com/voldimbayo) · [voldimbayo.com](https://voldimbayo.com)). I took [VODKA by skuza](https://github.com/skuza-oss/vodka) and modified it so it also runs well on low-end PCs like mine. This is not the official VODKA: for the original, go to skuza's repository.
 
-**VODKA Lite** is my fork of VODKA, tuned so the game stays playable on **modest PCs**: entry-level RTX cards (RTX 2050/3050/3060/4060), 6–8 GB of VRAM and 16 GB of RAM. I wrote it on an RTX 3050 + i5-13500 + 16 GB, where the original build ran at 10–15 real frames a second. It keeps everything VODKA does and adds the two changes below.
+**VODKA Lite** is my fork of VODKA, tuned so the game stays playable on **modest PCs**: entry-level RTX cards (RTX 2050/3050/3060/4060), 6–8 GB of VRAM and 16 GB of RAM. I wrote it on an RTX 3050 + i5-13500 + 16 GB, where the original build ran at 10–15 real frames a second. It keeps everything VODKA does and adds the changes below.
 
 ## What I changed
 
@@ -10,10 +10,12 @@
 |---|---|---|
 | Frame-rate cap | Fixed: a PC that can't hold it makes the game feel slow and late | **Auto frame-rate cap**: follows what the card really holds (60/40/30/20) |
 | Launcher PC Setup | Recommends settings by VRAM only | Adds a **Smooth play on this GPU** preset for low-end PCs |
+| Texture detail on 6 GB cards | "2 levels down": takes detail off the **nearest** textures most (faces, characters) | **Smart**: nearest textures at full detail, far ones thinned |
+| Texture sharpness under DLSS | No DLSS mip bias by default | **auto-target**: NVIDIA's bias, never stacked on the game's own |
 | Updates | From skuza's releases | From **this repository's** releases, so my version is never replaced by the original |
 | Launcher title | "VODKA" | "VODKA Lite" |
 
-Code I wrote or changed: `crates/larp-hle/src/autofps.rs` (new), `crates/larp-hle/src/lib.rs`, `crates/larp-hle/src/settings.rs`, `crates/larp-game/src/settings.rs`, `crates/larp-gpu/src/frame.rs`, `launcher/src/main.ts`, `launcher/src-tauri/src/updater.rs`, `launcher/src-tauri/tauri.conf.json`. Everything else is skuza's VODKA as-is.
+Code I wrote or changed: `crates/larp-hle/src/autofps.rs` (new), `crates/larp-hle/src/lib.rs`, `crates/larp-hle/src/settings.rs`, `crates/larp-game/src/settings.rs`, `crates/larp-gpu/src/frame.rs`, `crates/larp-gpu/src/cardmem.rs`, `crates/larp-gpu/src/mip_bias.rs`, `launcher/src/controls.ts`, `launcher/src-tauri/src/pcsetup.rs`, `launcher/src/main.ts`, `launcher/src-tauri/src/updater.rs`, `launcher/src-tauri/tauri.conf.json`. Everything else is skuza's VODKA as-is.
 
 ### 1. Auto frame-rate cap (engine)
 
@@ -27,16 +29,34 @@ The new **Auto frame-rate cap** setting (`frame_rate_auto`, on by default) measu
 
 It shows in the in-game **F10** menu as the current cap and the frame rate the card really holds. Turn it off with `frame_rate_auto = off` or `LARP_FRAME_RATE_AUTO=off`.
 
-### 2. "Smooth play on this GPU" preset (launcher)
+### 2. Better faces and textures on small cards (engine)
+
+Measured on an RTX 3050 6 GB: in the world the card works ~25 ms of a 65–85 ms frame (the game is CPU-bound), while its 6 GB of VRAM is full. So the picture can get better without costing frames, as long as VRAM is spent where it shows.
+
+- **Texture detail `smart`.** The game streams textures in four distance bands. "2 levels down" took two levels off every band, so mostly off the **nearest** ones (the far bands are already at the coarsest): faces and characters lost the most. `smart` keeps the nearest band at full detail, takes one level off the next and two off the far ones. VODKA's streaming pressure still thins the nearest textures if VRAM runs out anyway. It's the PC Setup recommendation for cards under 7 GB.
+- **DLSS texture sharpness `auto-target`** (`LARP_MIP_BIAS`, now the default). Each texture sampler gets NVIDIA's DLSS bias (`log2(render/display) - 1`) or its own bias, whichever is sharper. The game's Series S profile already biases (-1.5), so this never stacks on top of it. It costs no VRAM. `LARP_MIP_BIAS=off` gives the old behaviour.
+- **The preset spends the GPU's spare time on faces:** DLSS **Balanced** instead of Performance, skin (subsurface scattering) high instead of the Series S medium, hair memory medium instead of low.
+
+Before/after on the same PC, same save, the game in a comparable scene (7,000 draws a frame):
+
+| | Before (Performance, 2 levels down, no bias) | After (Balanced, smart, auto-target, skin high) |
+|---|---|---|
+| Fine detail on the face (Laplacian variance) | 92 | **229 (×2.5)** |
+| Frame rate (median / 10th percentile) | 15.5 / 13.4 fps | 15.1 / 13.4 fps |
+| VRAM used / budget | 5274 / 4996 MB | 5497 / 4996 MB |
+
+The auto frame-rate cap now also **blocks a cap the frames missed** (30 s, then 60, 120… up to 10 min), because in the world the work measured at 20 fps understated what 30 needed and the cap bounced between 20 and 30 every half minute.
+
+### 3. "Smooth play on this GPU" preset (launcher)
 
 On cards with less than 11 GB of VRAM (or a known entry-level GPU), **PC Setup** offers a one-click **Apply smooth preset**. It aims for smooth play while keeping a clean picture:
 
-| Kept | Trimmed on the GPU | Trimmed on the CPU |
+| Raised or kept | Trimmed on the GPU | Trimmed on the CPU |
 |---|---|---|
-| DLSS / FSR Performance + 0.4 sharpening | motion blur | draw distance 80 % |
-| texture detail from the VRAM preset | RT shadows of moving objects and distant lights | crowd density 70 % |
-| auto frame-rate cap on | hair simulation, heavy volumetrics, water simulation | traffic density 70 % |
-| NVIDIA Reflex on | particle shadows, mirror quality | |
+| DLSS / FSR **Balanced** + 0.3 sharpening | motion blur | draw distance 80 % |
+| texture detail **smart** (faces at full detail) | RT shadows of moving objects and distant lights | crowd density 70 % |
+| skin **high**, hair memory **medium** | hair simulation, heavy volumetrics, water simulation | traffic density 70 % |
+| auto frame-rate cap, NVIDIA Reflex on | particle shadows, mirror quality | |
 
 Every change can be undone in the launcher or with F10.
 

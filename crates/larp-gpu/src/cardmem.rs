@@ -207,12 +207,45 @@ static TEXTURE_DROP: AtomicU64 = AtomicU64::new(0);
 /// Whether the title's band choice is the layer's (`stream_band` placed).
 static TEXTURE_DROP_PLACED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// The player's texture detail: `levels` below the title's choice.
+/// The player's texture detail: `levels` below the title's choice, or
+/// [`SMART_TEXTURE_DROP`] for the distance-scaled choice ([`smart_drop`]).
 pub fn ask_texture_drop(levels: u32) {
-    let levels = levels.min(MOST_TEXTURE_DROP);
+    let levels = if levels == SMART_TEXTURE_DROP { levels } else { levels.min(MOST_TEXTURE_DROP) };
     if TEXTURE_DROP.swap(u64::from(levels), Relaxed) != u64::from(levels) {
-        tracing::info!("card memory: streamed textures {levels} levels below the title's choice");
+        if levels == SMART_TEXTURE_DROP {
+            tracing::info!(
+                "card memory: streamed textures smart: the nearest at the title's choice, one level off the next band, two off the far ones"
+            );
+        } else {
+            tracing::info!("card memory: streamed textures {levels} levels below the title's choice");
+        }
     }
+}
+
+/// The texture detail `smart` (`larp_game` `settings.rs`, value 3): the
+/// levels off by band ([`smart_drop`]) instead of the same at every
+/// distance.
+pub const SMART_TEXTURE_DROP: u32 = 3;
+
+/// The levels `smart` takes off a texture in `band` (0 the coarsest and
+/// farthest, 3 the finest and nearest): none off the nearest, so faces,
+/// characters and what is in front of the camera keep the title's detail;
+/// one off the next; two off the far ones. A fixed drop takes its levels off
+/// the nearest textures most (the far bands are at the coarsest already),
+/// where they show most; this takes them where they show least. The
+/// streaming pressure ([`adaptive_drop`]) still takes the nearest down when
+/// the card's memory fills regardless.
+pub(crate) fn smart_drop(band: u32) -> u32 {
+    match band {
+        3.. => 0,
+        2 => 1,
+        _ => MOST_TEXTURE_DROP,
+    }
+}
+
+/// The player's levels off a texture in `band` for the texture detail `mode`.
+fn player_drop(mode: u32, band: u32) -> u32 {
+    if mode == SMART_TEXTURE_DROP { smart_drop(band) } else { mode.min(MOST_TEXTURE_DROP) }
 }
 
 /// The most levels [`ask_texture_drop`] takes: the bands are four, and the
@@ -234,7 +267,7 @@ pub fn texture_drop() -> u32 {
 /// (LarpCity PR #5691.)
 pub fn band_drop(band: u32) -> u32 {
     BAND_CALLS.fetch_add(1, Relaxed);
-    texture_drop().max(adaptive_drop(PRESSURE_LEVEL.load(Relaxed) as u32, band))
+    player_drop(texture_drop(), band).max(adaptive_drop(PRESSURE_LEVEL.load(Relaxed) as u32, band))
 }
 
 /// Bands chosen since the start, for the pressure's periodic line.
@@ -732,6 +765,22 @@ mod tests {
         assert_eq!((0..=3).map(|b| adaptive_drop(0, b)).collect::<Vec<_>>(), [0, 0, 0, 0]);
         assert_eq!((0..=3).map(|b| adaptive_drop(1, b)).collect::<Vec<_>>(), [1, 1, 0, 0]);
         assert_eq!((0..=3).map(|b| adaptive_drop(MOST_PRESSURE, b)).collect::<Vec<_>>(), [2, 2, 2, 2]);
+    }
+
+    #[test]
+    fn smart_keeps_the_nearest_whole_and_thins_far_out() {
+        let bands = |mode| (0..=3).map(|b| player_drop(mode, b)).collect::<Vec<_>>();
+        assert_eq!(bands(SMART_TEXTURE_DROP), [2, 2, 1, 0]);
+        assert_eq!(bands(0), [0, 0, 0, 0]);
+        assert_eq!(bands(2), [2, 2, 2, 2]);
+        // Never more than a fixed drop of two, at no band.
+        for band in 0..=3 {
+            assert!(player_drop(SMART_TEXTURE_DROP, band) <= player_drop(2, band));
+        }
+        // The pressure still takes the nearest down when the card fills.
+        let total = |band| player_drop(SMART_TEXTURE_DROP, band).max(adaptive_drop(MOST_PRESSURE, band));
+        assert_eq!(total(3), 2);
+        assert_eq!(total(3).max(0), adaptive_drop(MOST_PRESSURE, 3));
     }
 
     #[test]

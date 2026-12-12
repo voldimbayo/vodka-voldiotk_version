@@ -217,6 +217,7 @@ fn env(s: &Setting) -> Option<(String, f64)> {
             "0" => Some(0.0),
             "1" => Some(1.0),
             "2" if s.target == Target::TextureDetail => Some(2.0),
+            "3" if s.target == Target::TextureDetail => Some(3.0),
             t => s.choices.iter().find(|c| c.text.eq_ignore_ascii_case(t)).map(|c| c.value),
         },
         Target::RayReconstruction | Target::ScreenEffect(_) | Target::Hdr | Target::FrameRateAuto => {
@@ -804,6 +805,13 @@ pub unsafe fn applying(block: *mut u8) {
     // SAFETY: the caller's block, writable.
     unsafe { ui_layout(block, first) };
     if first {
+        let own: Vec<String> = s
+            .opts
+            .iter()
+            .filter(|o| o.written().is_none() && o.def.target.in_block())
+            .filter_map(|o| o.title.map(|v| format!("{}={}", o.def.key, o.number(v))))
+            .collect();
+        println!("settings       the title's own values, where ours are default: {}", own.join(", "));
         println!(
             "settings       the title's first settings apply: {}",
             if ours.is_empty() {

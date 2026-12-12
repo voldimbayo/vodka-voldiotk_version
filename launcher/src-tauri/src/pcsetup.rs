@@ -59,13 +59,14 @@ impl Check {
 }
 
 /// Recommended console profile and texture detail for a card with
-/// `vram_gb` GB: Series S up to 10 GB, textures two levels down up to 6 GB
+/// `vram_gb` GB: Series S up to 10 GB, textures `smart` (nearest at full
+/// detail, far ones thinned, `larp_gpu::cardmem::smart_drop`) up to 6 GB
 /// (suggested, never forced: the Setup tab applies it on request).
 pub fn recommended_preset(vram_gb: f64) -> Option<(&'static str, &'static str)> {
     if vram_gb <= 0.0 {
         None
     } else if vram_gb < 7.0 {
-        Some(("series-s", "2 levels down"))
+        Some(("series-s", "smart"))
     } else if vram_gb < 11.0 {
         Some(("series-s", "default"))
     } else {
@@ -390,7 +391,7 @@ fn check_preset(facts: &Facts, console: &str, texture: &str) -> Option<Check> {
     let wanted = if want_texture == "default" {
         "Series S".to_owned()
     } else {
-        "Series S and Texture Detail −2 levels (fixes textures staying black or blurry on 6 GB cards)".to_owned()
+        "Series S and Texture Detail Smart (nearest textures and faces at full detail, far ones thinned so 6 GB cards keep room)".to_owned()
     };
     Some(if ok {
         Check::new("preset", title, Status::Ok, format!("Matches the recommendation for {:.0} GB: {wanted}.", facts.vram_gb))
@@ -872,7 +873,7 @@ mod tests {
 
     #[test]
     fn presets_follow_vram() {
-        assert_eq!(recommended_preset(5.9), Some(("series-s", "2 levels down")));
+        assert_eq!(recommended_preset(5.9), Some(("series-s", "smart")));
         assert_eq!(recommended_preset(8.0), Some(("series-s", "default")));
         assert_eq!(recommended_preset(10.0), Some(("series-s", "default")));
         assert_eq!(recommended_preset(12.0), None);
