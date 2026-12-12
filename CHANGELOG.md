@@ -1,5 +1,18 @@
 # Changelog
 
+## VODKA Lite 0.6.0-lite.1 - Low-end PC edition
+
+Fork of VODKA 0.6.0 for modest PCs (entry-level RTX, 6–8 GB VRAM, 16 GB RAM).
+
+### Engine
+- Added the **Auto frame-rate cap** (`frame_rate_auto`, `LARP_FRAME_RATE_AUTO`, on by default). A governor in `larp-hle` (`autofps.rs`) measures each frame's real work (its length minus the time the frame waits slept, now counted by `larp_gpu::frame::waited_us`). It lowers `frame_rate` (60/40/30/20) when frames miss the cap for 1.5 s and raises it one step after 5 s of room, never above the player's cap. The new cap goes to the title the way an F10 change does and isn't saved to `settings.ini`. Loads and hitches over 250 ms are ignored, and a 12 s cooldown after a lowering stops it from bouncing back and forth. Unit tests cover lowering, raising, the ceiling, hitches and the edge case.
+- F10 shows the cap the governor picked and the frame rate the card holds.
+
+### Launcher
+- Added the **Smooth play on this GPU** check in PC Setup for cards under 11 GB of VRAM or a known entry-level GPU. Its one-click preset sets DLSS/FSR Performance with 0.4 sharpening, the auto frame-rate cap, Reflex, no motion blur, draw distance 80 %, crowd and traffic 70 %, and lower settings for volumetrics, water, hair, particle shadows, mirrors and the RT shadows of moving objects and distant lights.
+- The updater now checks this fork's GitHub Releases (`voldimbayo/vodka-voldiotk_version`) with the upstream mirror off, so an update never installs the upstream build over VODKA Lite.
+- The window title is "VODKA Lite".
+
 ## 0.6.0 - Frame pacing, streaming and cutscene transitions
 
 ### Rendering and memory

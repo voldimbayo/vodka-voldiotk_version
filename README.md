@@ -1,4 +1,51 @@
-# VODKA
+# VODKA Lite — VODKA for low-end PCs
+
+**VODKA Lite** is a fork of [VODKA by skuza](https://github.com/skuza-oss/vodka), tuned so the game stays playable on **modest PCs**: entry-level RTX cards (RTX 2050/3050/3060/4060), 6–8 GB of VRAM and 16 GB of RAM. It keeps everything VODKA does and adds two things.
+
+### 1. Auto frame-rate cap (engine)
+
+The title's frame-rate cap is also the step of its game clock. When a PC cannot hold the cap, the game falls out of sync with the card: the character feels slow and late. Frame generation doesn't fix this, because it adds pictures, not game ticks.
+
+The new **Auto frame-rate cap** setting (`frame_rate_auto`, on by default) measures, every frame, how long the card and the game really took (the frame time minus the time spent waiting for the cap), then:
+
+- **lowers** the cap (60 → 40 → 30 → 20) when frames miss it for 1.5 s, jumping straight to the cap the measured work fits in;
+- **raises** it one step at a time when there has been room for 5 s, never above the `frame_rate` you chose;
+- ignores loading screens and hitches, and waits 12 s after a lowering so it doesn't bounce back and forth.
+
+It shows in the in-game **F10** menu as the current cap and the frame rate the card really holds. Turn it off with `frame_rate_auto = off` or `LARP_FRAME_RATE_AUTO=off`.
+
+### 2. "Smooth play on this GPU" preset (launcher)
+
+On cards with less than 11 GB of VRAM (or a known entry-level GPU), **PC Setup** offers a one-click **Apply smooth preset**. It aims for smooth play while keeping a clean picture:
+
+| Kept | Trimmed on the GPU | Trimmed on the CPU |
+|---|---|---|
+| DLSS / FSR Performance + 0.4 sharpening | motion blur | draw distance 80 % |
+| texture detail from the VRAM preset | RT shadows of moving objects and distant lights | crowd density 70 % |
+| auto frame-rate cap on | hair simulation, heavy volumetrics, water simulation | traffic density 70 % |
+| NVIDIA Reflex on | particle shadows, mirror quality | |
+
+Every change can be undone in the launcher or with F10.
+
+### Tips for low-end PCs
+
+- **Close other programs before playing** (browsers, Discord, games, IDEs). With 16 GB of RAM and only ~2 GB free, VODKA throttles its pipeline compilation and the game stutters.
+- On a new `vodka.exe`, the **first start rebuilds the pipeline warm list** (several minutes on the loading screen). Later starts are fast.
+- Use frame generation (DLSS 2×) for a smoother picture. It doesn't make the game respond faster, so lowering settings is what fixes input lag.
+
+### Updates
+
+The launcher checks **this repository's** GitHub Releases ([voldimbayo/vodka-voldiotk_version](https://github.com/voldimbayo/vodka-voldiotk_version/releases)), not upstream's, so an update never replaces VODKA Lite with the upstream build. A release needs a tag newer than `v0.6.0` (for example `v0.6.1`) with `vodka-win64.zip` and `SHA256SUMS.txt` as assets (`scripts/build-release.ps1` makes both).
+
+### Credits and license
+
+VODKA Lite is a fork of VODKA (by **skuza**), itself a fork of `larp`. All credit for the compatibility layer goes to them and the projects credited below. Like the original, VODKA Lite is under the **GNU GPL v3** (see `LICENSE`); the changes are listed in `CHANGELOG.md` under "VODKA Lite". For bugs that also happen on upstream VODKA, report them upstream.
+
+---
+
+*The original VODKA README follows.*
+
+# VODKA (original README)
 
 **[💬 Join VODKA on Fluxer](https://fluxer.gg/KWtkSeP9)** · **[☕ Support on Ko-fi](https://ko-fi.com/skuza)**
 

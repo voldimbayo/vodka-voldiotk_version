@@ -33,3 +33,11 @@ node_modules/
 /logs/
 /saves/
 /storage/
+
+# Local work files (not part of the project).
+/_claude_backup/
+/dist-pc-modeste/
+/launcher/.pnpm-store/
+/launcher/src-tauri/gen/
+/scripts/shot.ps1
+/scripts/test-run.ps1
