@@ -1,5 +1,10 @@
 # Changelog
 
+## VODKA Lite 0.6.1-lite.3 - Upstream VODKA 0.6.1
+
+- Merged upstream VODKA up to `f6e2b6c` (0.6.1 and the fixes after it): fewer texture streaming stalls when aiming, nightclub lighting restored, safer updates, faster shader preparation and builds. The history now joins upstream's, so later updates merge with `git merge upstream/main`.
+- VODKA Lite's changes (auto frame-rate cap, Smart textures, auto-target DLSS bias, smooth preset, fork updater) are unchanged.
+
 ## VODKA Lite 0.6.0-lite.2 - Faces and textures on small cards
 
 Measured on an RTX 3050 6 GB, i5-13500, 16 GB: the game is CPU-bound (the card works ~25 ms of a 65–85 ms frame) and the 6 GB of VRAM is full, so quality can rise without costing frames if VRAM goes where it shows.
@@ -29,6 +34,22 @@ Fork of VODKA 0.6.0 for modest PCs (entry-level RTX, 6–8 GB VRAM, 16 GB RAM).
 - Added the **Smooth play on this GPU** check in PC Setup for cards under 11 GB of VRAM or a known entry-level GPU. Its one-click preset sets DLSS/FSR Performance with 0.4 sharpening, the auto frame-rate cap, Reflex, no motion blur, draw distance 80 %, crowd and traffic 70 %, and lower settings for volumetrics, water, hair, particle shadows, mirrors and the RT shadows of moving objects and distant lights.
 - The updater now checks this fork's GitHub Releases (`voldimbayo/vodka-voldiotk_version`) with the upstream mirror off, so an update never installs the upstream build over VODKA Lite.
 - The window title is "VODKA Lite".
+
+## Upstream VODKA after 0.6.1
+
+### Launcher and input
+- Shader preparation reports progress during discovery and skips unrelated files on the second pass ([Altroo, #690](https://github.com/skuza-oss/vodka/pull/690)). Existing shader and pipeline caches remain valid.
+- The van door minigame now recognizes mouse movement without holding Alt ([joldibaev, #683](https://github.com/skuza-oss/vodka/pull/683)).
+- PC Setup leaves shader removal to its own button. Cleanup and updates preserve notes, backups and unrelated files. The updater checks for missing or empty executables before writing files ([rinsrevenge, #398](https://github.com/skuza-oss/vodka/pull/398), [Altroo, #632](https://github.com/skuza-oss/vodka/pull/632) and [#637](https://github.com/skuza-oss/vodka/pull/637)).
+
+### Development
+- Added Windows checks for pull requests and local builds, parallelized replacement shader compilation and tightened release package checks. The launcher permits esbuild's install step with pnpm 11 ([rinsrevenge, #353](https://github.com/skuza-oss/vodka/pull/353)).
+
+## 0.6.1 - Nightclub lighting and aiming stutter
+
+- Fixed bright blocks in nightclub fog by restoring the original lighting shader. Updates also ignore the affected file left by 0.6.0 ([#663](https://github.com/skuza-oss/vodka/issues/663), [#675](https://github.com/skuza-oss/vodka/issues/675)).
+- Reduced texture loading stalls that can cause frame drops when aiming or during gunfights ([#680](https://github.com/skuza-oss/vodka/issues/680)). Thanks to [iPixzl](https://github.com/iPixzl/larp/tree/ba78cbcbebeb9a236ac6ce1632a5e6ca3cdfb484) for the texture streaming work adapted for VODKA.
+- Keep your shader cache. Only pipelines that used the affected shader need to rebuild.
 
 ## 0.6.0 - Frame pacing, streaming and cutscene transitions
 
