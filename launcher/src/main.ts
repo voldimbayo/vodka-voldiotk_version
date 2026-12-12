@@ -3366,7 +3366,6 @@ function smoothPreset(): [key: string, value: string, label: string][] {
     ['volumetrics_lighting_quality', 'medium', 'Volumetric lighting quality'],
     ['rt_dynamic_shadows', 'off', 'Ray-traced moving shadows'],
     ['rt_lod_light_shadows', 'off', 'Ray-traced distant lights'],
-    ['hair_simulation_quality', 'low', 'Hair simulation quality'],
     ['water_simulation_quality', 'medium', 'Water simulation quality'],
     ['shadow_particle_shadows', 'off', 'Particle shadows'],
     ['mirror_quality', 'medium', 'Mirror quality'],
@@ -3379,7 +3378,13 @@ function smoothPreset(): [key: string, value: string, label: string][] {
     // Faces: the Series S profile has skin at medium and hair memory at low. The card
     // mostly waits for the CPU on these PCs, so the GPU has room for them.
     ['subsurface_scatter_quality', 'high', 'Skin (subsurface scattering)'],
-    ['hair_gpu_memory_budget', 'medium', 'Hair memory budget'],
+    ['hair_gpu_memory_budget', 'high', 'Hair memory budget'],
+    // Hair, grass and cloth at mid range (lite.5, measured on a 6 GB card: curls drawn as
+    // strands, VRAM unchanged at the far-over pressure level, frame rate within noise).
+    ['hair_simulation_quality', 'medium', 'Hair simulation quality'],
+    ['grass_lod', '1', 'Grass detail distance'],
+    ['shadow_grass_shadows', 'medium', 'Grass shadows'],
+    ['tex_lod_scale_mat_high', '0.5', 'Texture distance, high materials'],
   ]
   if (nvidia) preset.push(['reflex', 'on', 'NVIDIA Reflex'])
   // Only values this build of vodka.exe offers (an older settings table lacks frame_rate_auto).

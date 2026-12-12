@@ -1,5 +1,14 @@
 # Changelog
 
+## VODKA Lite 0.6.3-lite.5 - Hair, grass and cloth
+
+### Launcher
+- The smooth preset raises hair simulation to medium and hair memory to high (curls drawn as strands instead of a flat card), grass detail distance to 1.0 with medium grass shadows, and the texture distance of high materials (clothes, skin) from 0.25 to 0.5.
+
+### Measured (RTX 3050 6 GB, same save)
+- Frame rate 16.8 → 14.8 fps median in a scene with nearly twice the draws (7872 against 4396), 10th percentile 13.0 → 12.5. VRAM held at pressure level 3 (5.56 / 5.12 GB).
+- Tried and left out: rendering at 2560x1440 with DLSS Performance and scaling down to 1080p (a "4K-like" supersample). 10.4 fps and 6.1 GB of VRAM on a 6 GB card, too heavy.
+
 ## VODKA Lite 0.6.3-lite.4 - Upstream 0.6.3, no more VRAM thrashing, sharper details
 
 Based on upstream VODKA 0.6.3 (smoother aiming zoom, Series S DLAA, launcher in 13 languages, menu input during startup, DLSS reflection tiles).

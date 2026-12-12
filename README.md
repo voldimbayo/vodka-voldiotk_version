@@ -16,6 +16,7 @@
 | Texture sharpness under DLSS | No DLSS mip bias by default | **auto-target**: NVIDIA's bias, never stacked on the game's own |
 | Card far over its VRAM budget | Pressure capped at level 2: endless texture moves, GPU 99 % busy, blurry clothes | Pressure goes to level 3 past +10 % and holds: no thrashing |
 | Pedestrians, clothes, tyres, smoke | Series S caps (vehicle textures medium, particles medium, slow texture upgrades) | Preset raises them: dress pattern +67 %, ground ~3× the detail |
+| Hair, grass, cloth | Series S: hair simulation and memory low, grass detail 0.8 with low shadows, high materials at a quarter of the texture distance | Preset raises them to mid range: curls drawn as strands, grass farther with shadows, clothes sharp farther away |
 | Updates | From skuza's releases | From **this repository's** releases, so my version is never replaced by the original |
 | Launcher title | "VODKA" | "VODKA Lite" |
 
@@ -57,6 +58,10 @@ Pedestrians and their clothes with the lite.4 preset (same shot, same PC):
 
 ![Pedestrian close-up: lite.3 preset against lite.4](docs/images/pedestrian-before-after.jpg)
 
+Hair, grass and cloth with the lite.5 preset (same character, same PC):
+
+![Hair close-up: lite.4 preset against lite.5](docs/images/hair-before-after.jpg)
+
 ### 3. "Smooth play on this GPU" preset (launcher)
 
 On cards with less than 11 GB of VRAM (or a known entry-level GPU), **PC Setup** offers a one-click **Apply smooth preset**. It aims for smooth play while keeping a clean picture:
@@ -65,9 +70,10 @@ On cards with less than 11 GB of VRAM (or a known entry-level GPU), **PC Setup**
 |---|---|---|
 | DLSS / FSR **Balanced** + 0.3 sharpening | motion blur | draw distance 80 % |
 | texture detail **smart** (faces at full detail) | RT shadows of moving objects and distant lights | crowd density 70 % |
-| skin **high**, hair memory **medium** | hair simulation, heavy volumetrics, water simulation | traffic density 70 % |
+| skin **high**, hair memory **high**, hair simulation **medium** | heavy volumetrics, water simulation | traffic density 70 % |
 | auto frame-rate cap, NVIDIA Reflex on | particle shadows, mirror quality | |
 | vehicle textures **high**, particles **high**, streaming **medium**, 10 texture upgrades a frame | | |
+| grass distance **1.0**, grass shadows **medium**, high-material texture distance **0.5** | | |
 
 Every change can be undone in the launcher or with F10.
 
